@@ -1,4 +1,6 @@
 """Automatically create one entity per supported observation field."""
+from datetime import UTC, datetime
+
 from homeassistant.components.sensor import (
     SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass,
 )
@@ -49,7 +51,7 @@ FIELDS = (
     ("ptrend3", "Three-hour pressure trend", None, None),
     ("wnowtxt", "Current weather", None, None),
     ("wprogtxt", "Weather forecast", None, None),
-    ("dateutc", "Observation time", None, None),
+    ("dateutc", "Observation time", None, SensorDeviceClass.TIMESTAMP),
     ("model", "Station model", None, None),
 )
 DESCRIPTIONS = {
@@ -99,6 +101,18 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
         )
 
     @property
-    def native_value(self) -> int | float | str | None:
+    def native_value(self) -> int | float | str | datetime | None:
         """Return the last observation value."""
-        return self.coordinator.data.get(self.entity_description.key)
+        value = self.coordinator.data.get(self.entity_description.key)
+        if self.entity_description.key != "dateutc":
+            return value
+        if not isinstance(value, str):
+            return None
+        try:
+            timestamp = datetime.fromisoformat(value)
+        except ValueError:
+            return None
+        # FOSHK dateutc values without an explicit offset are already in UTC.
+        if timestamp.tzinfo is None:
+            return timestamp.replace(tzinfo=UTC)
+        return timestamp.astimezone(UTC)
