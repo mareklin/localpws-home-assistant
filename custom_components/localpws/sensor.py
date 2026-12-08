@@ -1,10 +1,12 @@
 """Automatically create one entity per supported observation field."""
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from math import isfinite
+from zoneinfo import ZoneInfo
 
 from homeassistant.components.sensor import (
     SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass,
 )
+from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -58,6 +60,19 @@ FIELDS = (
 )
 COMPASS_POINTS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
                   "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
+STATION_TIMEZONE = ZoneInfo("Europe/Bratislava")
+STATION_ELEVATION = 201
+STATION_SENSORS = (
+    SensorEntityDescription(
+        key="elevation", name="Elevation", device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.METERS, icon="mdi:elevation-rise",
+    ),
+    SensorEntityDescription(
+        key="forecast_precipitation_today", name="Forecast precipitation today",
+        device_class=SensorDeviceClass.PRECIPITATION,
+        native_unit_of_measurement=UnitOfLength.MILLIMETERS,
+    ),
+)
 
 DESCRIPTIONS = {
     key: SensorEntityDescription(
@@ -69,11 +84,35 @@ DESCRIPTIONS = {
 }
 
 
+def forecast_precipitation_today(forecast: dict | None, today: date) -> float | None:
+    """Return this station's calendar-day precipitation estimate, in mm."""
+    days = (forecast or {}).get("daily")
+    if not isinstance(days, list):
+        return None
+    for day in days[:5]:
+        if not isinstance(day, dict) or not isinstance(day.get("datetime"), str):
+            continue
+        try:
+            time = datetime.fromisoformat(day["datetime"])
+        except ValueError:
+            continue
+        if time.tzinfo is None or time.astimezone(STATION_TIMEZONE).date() != today:
+            continue
+        value = day.get("native_precipitation")
+        if type(value) in (int, float) and 0 <= value <= 10**6:
+            return value
+    return None
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: LocalPWSEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
     added = set()
+    async_add_entities([
+        LocalPWSSensor(coordinator, entry.entry_id, description)
+        for description in STATION_SENSORS
+    ])
 
     def add_new_sensors() -> None:
         new_fields = (coordinator.data.keys() & DESCRIPTIONS.keys()) - added
@@ -112,6 +151,12 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
     @property
     def native_value(self) -> int | float | str | datetime | None:
         """Return the last observation value."""
+        if self.entity_description.key == "elevation":
+            return STATION_ELEVATION
+        if self.entity_description.key == "forecast_precipitation_today":
+            return forecast_precipitation_today(
+                self.coordinator.forecast, datetime.now(STATION_TIMEZONE).date()
+            )
         if self.entity_description.key == "winddir_cardinal":
             direction = self.coordinator.data.get("winddir")
             if not isinstance(direction, (int, float)) or not isfinite(direction) or not 0 <= direction <= 360:
