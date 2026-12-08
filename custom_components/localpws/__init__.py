@@ -15,7 +15,6 @@ from .api import DOMAIN, InvalidAuth, InvalidResponse, get_observations, parse_o
 
 _LOGGER = logging.getLogger(__name__)
 OBSERVATIONS = dict[str, int | float | str]
-CONF_FORECAST_SOURCE = "forecast_source"
 PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
 
 
@@ -29,12 +28,14 @@ class LocalPWSCoordinator(DataUpdateCoordinator[OBSERVATIONS]):
         )
         self.origin = parse_origin(entry.data[CONF_URL])
         self.api_key = entry.data[CONF_API_KEY]
+        self.forecast = None
 
     async def _async_update_data(self) -> OBSERVATIONS:
         try:
-            return await get_observations(
+            observations, self.forecast = await get_observations(
                 async_get_clientsession(self.hass), self.origin, self.api_key
             )
+            return observations
         except InvalidAuth as error:
             raise ConfigEntryAuthFailed("LocalPWS API key rejected") from error
         except (aiohttp.ClientError, TimeoutError, InvalidResponse) as error:

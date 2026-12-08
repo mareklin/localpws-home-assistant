@@ -3,6 +3,7 @@ import asyncio
 import json
 import math
 import re
+from typing import Any
 
 import aiohttp
 from yarl import URL
@@ -42,7 +43,7 @@ def parse_origin(value: str) -> URL:
 
 async def get_observations(
     session: aiohttp.ClientSession, origin: URL, api_key: str
-) -> dict[str, int | float | str]:
+) -> tuple[dict[str, int | float | str], dict[str, Any] | None]:
     endpoint = origin / CURRENT_PATH
     async with asyncio.timeout(10):
         async with session.get(
@@ -66,10 +67,12 @@ async def get_observations(
     fields = data.get("observations")
     if not isinstance(fields, dict) or not fields:
         raise InvalidResponse("Missing observations")
-    return {
+    observations = {
         key: value
         for key, value in fields.items()
         if (type(value) is int and abs(value) <= 10**12)
         or (type(value) is float and math.isfinite(value) and abs(value) <= 10**12)
         or (isinstance(value, str) and 0 < len(value) <= 128)
     }
+    forecast = data.get("forecast")
+    return observations, forecast if isinstance(forecast, dict) else None

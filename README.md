@@ -27,13 +27,13 @@ Ak sa sprievodca neotvorí automaticky, na rovnakej stránke vyberte
 
 Senzor **Wind Direction - Cardinal** zobrazuje jeden zo 16 smerov vetra,
 napríklad NNE pri 27°. Entita počasia LocalPWS zobrazuje aktuálne merania
-stanice. Dennú predpoveď a slovný stav počasia preberá z vybratej entity HA.
+stanice. Päťdňová predpoveď a ikona počasia pochádzajú zo servera LocalPWS,
+ktorý pre Veľké Bierovce načítava [Open-Meteo](https://open-meteo.com/).
 
-V **Nastavenia → Zariadenia a služby → LocalPWS → Konfigurovať** vyberte
-**Zdroj predpovede**. Použite entitu s dennou predpoveďou pre lokalitu
-stanice, napríklad z integrácie Meteorologisk institutt (Met.no) alebo
-Wunderground PWS. Detail entity počasia LocalPWS potom zobrazí dennú
-predpoveď. Rovnakú entitu môžete použiť v karte **Predpoveď počasia**.
+Predpoveď sa zobrazí automaticky po aktualizácii servera a integrácie.
+Použiť ju môžete v detaile entity alebo v karte **Predpoveď počasia**.
+Zdroj predpovede: Open-Meteo (CC BY 4.0). LocalPWS prevádza kódy počasia
+na stavy Home Assistanta.
 
 ## Pre prevádzkovateľa
 
