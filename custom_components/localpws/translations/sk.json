@@ -1,4 +1,14 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "Predpoveď počasia LocalPWS",
+        "data": {"forecast_source": "Zdroj predpovede"},
+        "data_description": {"forecast_source": "Vyberte entitu počasia s dennou predpoveďou pre polohu meteostanice."}
+      }
+    },
+    "error": {"invalid_forecast_source": "Vyberte inú entitu počasia s podporou dennej predpovede."}
+  },
   "config": {
     "step": {
       "user": {

@@ -23,6 +23,18 @@ Senzory nájdete v **Nastavenia → Zariadenia a služby → LocalPWS**.
 Ak sa sprievodca neotvorí automaticky, na rovnakej stránke vyberte
 **Pridať integráciu** a vyhľadajte **LocalPWS**.
 
+## Smer vetra a predpoveď
+
+Senzor **Wind Direction - Cardinal** zobrazuje jeden zo 16 smerov vetra,
+napríklad NNE pri 27°. Entita počasia LocalPWS zobrazuje aktuálne merania
+stanice. Dennú predpoveď a slovný stav počasia preberá z vybratej entity HA.
+
+V **Nastavenia → Zariadenia a služby → LocalPWS → Konfigurovať** vyberte
+**Zdroj predpovede**. Použite entitu s dennou predpoveďou pre lokalitu
+stanice, napríklad z integrácie Meteorologisk institutt (Met.no) alebo
+Wunderground PWS. Detail entity počasia LocalPWS potom zobrazí dennú
+predpoveď. Rovnakú entitu môžete použiť v karte **Predpoveď počasia**.
+
 ## Pre prevádzkovateľa
 
 Zverejnite obsah tohto balíka v koreňovom priečinku verejného repozitára.

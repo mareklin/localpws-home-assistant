@@ -1,5 +1,6 @@
 """Automatically create one entity per supported observation field."""
 from datetime import UTC, datetime
+from math import isfinite
 
 from homeassistant.components.sensor import (
     SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass,
@@ -20,6 +21,7 @@ FIELDS = (
     ("tempc", "Outdoor temperature", "°C", SensorDeviceClass.TEMPERATURE),
     ("humidity", "Outdoor humidity", "%", SensorDeviceClass.HUMIDITY),
     ("winddir", "Wind direction", "°", None),
+    ("winddir_cardinal", "Wind Direction - Cardinal", None, None),
     ("windspeedkmh", "Wind speed", "km/h", SensorDeviceClass.WIND_SPEED),
     ("windgustkmh", "Wind gust", "km/h", SensorDeviceClass.WIND_SPEED),
     ("maxdailygust", "Daily maximum wind gust", "km/h", SensorDeviceClass.WIND_SPEED),
@@ -54,6 +56,9 @@ FIELDS = (
     ("dateutc", "Observation time", None, SensorDeviceClass.TIMESTAMP),
     ("model", "Station model", None, None),
 )
+COMPASS_POINTS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+                  "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
+
 DESCRIPTIONS = {
     key: SensorEntityDescription(
         key=key, name=name, native_unit_of_measurement=unit or None,
@@ -72,6 +77,8 @@ async def async_setup_entry(
 
     def add_new_sensors() -> None:
         new_fields = (coordinator.data.keys() & DESCRIPTIONS.keys()) - added
+        if "winddir" in coordinator.data and "winddir_cardinal" not in added:
+            new_fields.add("winddir_cardinal")
         if new_fields:
             async_add_entities([
                 LocalPWSSensor(coordinator, entry.entry_id, DESCRIPTIONS[key])
@@ -94,6 +101,8 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
+        if description.key == "winddir_cardinal":
+            self._attr_icon = "mdi:weather-windy"
         self._attr_unique_id = f"{entry_id}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)}, name="LocalPWS",
@@ -103,6 +112,11 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
     @property
     def native_value(self) -> int | float | str | datetime | None:
         """Return the last observation value."""
+        if self.entity_description.key == "winddir_cardinal":
+            direction = self.coordinator.data.get("winddir")
+            if not isinstance(direction, (int, float)) or not isfinite(direction) or not 0 <= direction <= 360:
+                return None
+            return COMPASS_POINTS[int((direction + 11.25) // 22.5) % 16]
         value = self.coordinator.data.get(self.entity_description.key)
         if self.entity_description.key != "dateutc":
             return value

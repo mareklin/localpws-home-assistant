@@ -15,6 +15,8 @@ from .api import DOMAIN, InvalidAuth, InvalidResponse, get_observations, parse_o
 
 _LOGGER = logging.getLogger(__name__)
 OBSERVATIONS = dict[str, int | float | str]
+CONF_FORECAST_SOURCE = "forecast_source"
+PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
 
 
 class LocalPWSCoordinator(DataUpdateCoordinator[OBSERVATIONS]):
@@ -46,9 +48,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: LocalPWSEntry) -> bool:
     coordinator = LocalPWSCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR])
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: LocalPWSEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR])
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

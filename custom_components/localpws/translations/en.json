@@ -1,4 +1,14 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "LocalPWS weather forecast",
+        "data": {"forecast_source": "Forecast source"},
+        "data_description": {"forecast_source": "Choose a weather entity that provides daily forecasts for the station's location."}
+      }
+    },
+    "error": {"invalid_forecast_source": "Select another weather entity that supports daily forecasts."}
+  },
   "config": {
     "step": {
       "user": {

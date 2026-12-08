@@ -2,11 +2,15 @@
 import aiohttp
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.components.weather import WeatherEntityFeature
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.const import CONF_API_KEY, CONF_URL
+from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig, TextSelector, TextSelectorConfig, TextSelectorType
 
+from . import CONF_FORECAST_SOURCE
 from .api import DOMAIN, KEY_FORMAT, InvalidAuth, InvalidResponse, get_observations, parse_origin
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -18,6 +22,11 @@ class LocalPWSFlow(ConfigFlow, domain=DOMAIN):
     """Set up and reauthenticate a LocalPWS station."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> "LocalPWSOptionsFlow":
+        return LocalPWSOptionsFlow()
 
     async def _check(self, url: str, api_key: str) -> tuple[str | None, str | None]:
         try:
@@ -63,4 +72,39 @@ class LocalPWSFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = error
         return self.async_show_form(
             step_id="reauth_confirm", data_schema=KEY_SCHEMA, errors=errors
+        )
+
+
+class LocalPWSOptionsFlow(OptionsFlowWithReload):
+    """Choose the Home Assistant weather entity for daily forecasts."""
+
+    async def async_step_init(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
+        registry = er.async_get(self.hass)
+        excluded = [
+            item.entity_id for item in registry.entities.values()
+            if item.domain == "weather" and item.platform == DOMAIN
+        ]
+        if user_input is not None:
+            source = user_input.get(CONF_FORECAST_SOURCE)
+            if not source:
+                return self.async_create_entry(data={})
+            state = self.hass.states.get(source)
+            if (
+                source.startswith("weather.")
+                and source not in excluded
+                and state is not None
+                and state.attributes.get("supported_features", 0) & WeatherEntityFeature.FORECAST_DAILY
+            ):
+                return self.async_create_entry(data={CONF_FORECAST_SOURCE: source})
+            errors[CONF_FORECAST_SOURCE] = "invalid_forecast_source"
+        schema = vol.Schema({
+            vol.Optional(CONF_FORECAST_SOURCE): EntitySelector(
+                EntitySelectorConfig(domain="weather", exclude_entities=excluded)
+            )
+        })
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options),
+            errors=errors,
         )
