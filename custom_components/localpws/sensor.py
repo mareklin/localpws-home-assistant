@@ -1,0 +1,104 @@
+"""Automatically create one entity per supported observation field."""
+from homeassistant.components.sensor import (
+    SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass,
+)
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from . import LocalPWSCoordinator, LocalPWSEntry
+from .api import DOMAIN, STATION_ID
+
+# A null unit marks text or categorical observations. An empty unit marks a number
+# with no physical unit.
+FIELDS = (
+    ("baromrelhpa", "Relative pressure", "hPa", SensorDeviceClass.ATMOSPHERIC_PRESSURE),
+    ("baromabshpa", "Absolute pressure", "hPa", SensorDeviceClass.ATMOSPHERIC_PRESSURE),
+    ("tempc", "Outdoor temperature", "°C", SensorDeviceClass.TEMPERATURE),
+    ("humidity", "Outdoor humidity", "%", SensorDeviceClass.HUMIDITY),
+    ("winddir", "Wind direction", "°", None),
+    ("windspeedkmh", "Wind speed", "km/h", SensorDeviceClass.WIND_SPEED),
+    ("windgustkmh", "Wind gust", "km/h", SensorDeviceClass.WIND_SPEED),
+    ("maxdailygust", "Daily maximum wind gust", "km/h", SensorDeviceClass.WIND_SPEED),
+    ("rainratemm", "Rain rate", "mm/h", SensorDeviceClass.PRECIPITATION_INTENSITY),
+    ("eventrainmm", "Event rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("hourlyrainmm", "Hourly rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("dailyrainmm", "Daily rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("weeklyrainmm", "Weekly rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("monthlyrainmm", "Monthly rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("yearlyrainmm", "Yearly rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("totalrainmm", "Total rain", "mm", SensorDeviceClass.PRECIPITATION),
+    ("solarradiation", "Solar irradiance", "W/m²", SensorDeviceClass.IRRADIANCE),
+    ("uv", "UV index", "", None),
+    ("vpd", "Vapor pressure deficit", "kPa", None),
+    ("dewptc", "Dew point", "°C", SensorDeviceClass.TEMPERATURE),
+    ("windchillc", "Wind chill", "°C", SensorDeviceClass.TEMPERATURE),
+    ("feelslikec", "Feels like", "°C", SensorDeviceClass.TEMPERATURE),
+    ("heatindexc", "Heat index", "°C", SensorDeviceClass.TEMPERATURE),
+    ("windspdkmh_avg10m", "10-minute average wind speed", "km/h", SensorDeviceClass.WIND_SPEED),
+    ("winddir_avg10m", "10-minute average wind direction", "°", None),
+    ("windgustkmh_max10m", "10-minute maximum wind gust", "km/h", SensorDeviceClass.WIND_SPEED),
+    ("brightness", "Illuminance", "lx", SensorDeviceClass.ILLUMINANCE),
+    ("sunhours", "Sunshine duration", "h", SensorDeviceClass.DURATION),
+    ("pchange1", "One-hour pressure change", "hPa", None),
+    ("pchange3", "Three-hour pressure change", "hPa", None),
+    ("wnowlvl", "Current weather code", None, None),
+    ("wproglvl", "Forecast weather code", None, None),
+    ("ptrend1", "One-hour pressure trend", None, None),
+    ("ptrend3", "Three-hour pressure trend", None, None),
+    ("wnowtxt", "Current weather", None, None),
+    ("wprogtxt", "Weather forecast", None, None),
+    ("dateutc", "Observation time", None, None),
+    ("model", "Station model", None, None),
+)
+DESCRIPTIONS = {
+    key: SensorEntityDescription(
+        key=key, name=name, native_unit_of_measurement=unit or None,
+        device_class=device_class,
+        state_class=SensorStateClass.MEASUREMENT if unit is not None else None,
+    )
+    for key, name, unit, device_class in FIELDS
+}
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: LocalPWSEntry, async_add_entities: AddEntitiesCallback
+) -> None:
+    coordinator = entry.runtime_data
+    added = set()
+
+    def add_new_sensors() -> None:
+        new_fields = (coordinator.data.keys() & DESCRIPTIONS.keys()) - added
+        if new_fields:
+            async_add_entities([
+                LocalPWSSensor(coordinator, entry.entry_id, DESCRIPTIONS[key])
+                for key in sorted(new_fields)
+            ])
+            added.update(new_fields)
+
+    add_new_sensors()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_sensors))
+
+
+class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
+    """Expose an observation from the LocalPWS station."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self, coordinator: LocalPWSCoordinator, entry_id: str,
+        description: SensorEntityDescription,
+    ) -> None:
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._attr_unique_id = f"{entry_id}_{description.key}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry_id)}, name="LocalPWS",
+            manufacturer=STATION_ID,
+        )
+
+    @property
+    def native_value(self) -> int | float | str | None:
+        """Return the last observation value."""
+        return self.coordinator.data.get(self.entity_description.key)

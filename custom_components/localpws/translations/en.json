@@ -1,0 +1,29 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to LocalPWS",
+        "description": "Enter the HTTPS origin and this client's API key.",
+        "data": {
+          "url": "HTTPS origin",
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update LocalPWS API key",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an HTTPS origin without a path, for example https://weather.example.com:45705.",
+      "invalid_auth": "The API key is invalid or has been revoked.",
+      "cannot_connect": "LocalPWS is unavailable or TLS certificate verification failed."
+    },
+    "abort": {
+      "already_configured": "This LocalPWS origin is already configured.",
+      "reauth_successful": "LocalPWS API key updated."
+    }
+  }
+}
