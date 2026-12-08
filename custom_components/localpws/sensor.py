@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import LocalPWSCoordinator, LocalPWSEntry
-from .api import DOMAIN, STATION_ID
+from .api import DOMAIN, STATION_ID, STATION_NAME
 
 # A null unit marks text or categorical observations. An empty unit marks a number
 # with no physical unit.
@@ -105,7 +105,7 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
             self._attr_icon = "mdi:weather-windy"
         self._attr_unique_id = f"{entry_id}_{description.key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry_id)}, name="LocalPWS",
+            identifiers={(DOMAIN, entry_id)}, name=STATION_NAME,
             manufacturer=STATION_ID,
         )
 

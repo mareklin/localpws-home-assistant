@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import LocalPWSCoordinator, LocalPWSEntry
-from .api import DOMAIN, STATION_ID
+from .api import DOMAIN, STATION_ID, STATION_NAME
 
 CONDITIONS = frozenset({
     "clear-night", "cloudy", "exceptional", "fog", "hail", "lightning", "lightning-rainy",
@@ -38,7 +38,7 @@ class LocalPWSWeather(CoordinatorEntity[LocalPWSCoordinator], WeatherEntity):
         super().__init__(entry.runtime_data)
         self._attr_unique_id = f"{entry.entry_id}_weather"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)}, name="LocalPWS", manufacturer=STATION_ID,
+            identifiers={(DOMAIN, entry.entry_id)}, name=STATION_NAME, manufacturer=STATION_ID,
         )
         self._last_forecast = self.coordinator.forecast
         self._daily = self._daily_forecast()

@@ -11,6 +11,7 @@ from yarl import URL
 DOMAIN = "localpws"
 CURRENT_PATH = "api/v1/current"
 STATION_ID = "FOSHKplugin"
+STATION_NAME = "Veľké Bierovce"
 MAX_BODY = 128 * 1024
 KEY_FORMAT = re.compile(r"[0-9a-f]{64}")
 

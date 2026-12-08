@@ -30,7 +30,8 @@ napríklad NNE pri 27°. Entita počasia LocalPWS zobrazuje aktuálne merania
 stanice. Päťdňová predpoveď a ikona počasia pochádzajú zo servera LocalPWS,
 ktorý pre Veľké Bierovce načítava [Open-Meteo](https://open-meteo.com/).
 
-Predpoveď sa zobrazí automaticky po aktualizácii servera a integrácie.
+Predpoveď sa zobrazí automaticky po aktualizácii servera a integrácie
+v entite počasia s predvoleným názvom **Veľké Bierovce**.
 Použiť ju môžete v detaile entity alebo v karte **Predpoveď počasia**.
 Zdroj predpovede: Open-Meteo (CC BY 4.0). LocalPWS prevádza kódy počasia
 na stavy Home Assistanta.
