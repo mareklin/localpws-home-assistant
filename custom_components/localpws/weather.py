@@ -33,7 +33,6 @@ class LocalPWSWeather(CoordinatorEntity[LocalPWSCoordinator], WeatherEntity):
     _attr_native_pressure_unit = UnitOfPressure.HPA
     _attr_native_wind_speed_unit = UnitOfSpeed.KILOMETERS_PER_HOUR
     _attr_native_precipitation_unit = UnitOfLength.MILLIMETERS
-    _attr_supported_features = WeatherEntityFeature.FORECAST_DAILY
 
     def __init__(self, entry: LocalPWSEntry) -> None:
         super().__init__(entry.runtime_data)
@@ -42,6 +41,11 @@ class LocalPWSWeather(CoordinatorEntity[LocalPWSCoordinator], WeatherEntity):
             identifiers={(DOMAIN, entry.entry_id)}, name="LocalPWS", manufacturer=STATION_ID,
         )
         self._last_forecast = self.coordinator.forecast
+        self._daily = self._daily_forecast()
+
+    @property
+    def supported_features(self) -> WeatherEntityFeature:
+        return WeatherEntityFeature.FORECAST_DAILY if self._daily else WeatherEntityFeature(0)
 
     def _number(self, key: str) -> float | None:
         value = self.coordinator.data.get(key)
@@ -90,13 +94,17 @@ class LocalPWSWeather(CoordinatorEntity[LocalPWSCoordinator], WeatherEntity):
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        super()._handle_coordinator_update()
         forecast = self.coordinator.forecast
         if forecast != self._last_forecast:
             self._last_forecast = forecast
+            self._daily = self._daily_forecast()
             self.hass.async_create_task(self.async_update_listeners(["daily"]))
+        super()._handle_coordinator_update()
 
     async def async_forecast_daily(self) -> list[Forecast] | None:
+        return self._daily
+
+    def _daily_forecast(self) -> list[Forecast] | None:
         days = (self.coordinator.forecast or {}).get("daily")
         if not isinstance(days, list):
             return None
