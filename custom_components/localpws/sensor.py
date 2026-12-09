@@ -21,6 +21,8 @@ FIELDS = (
     ("baromrelhpa", "Relative pressure", "hPa", SensorDeviceClass.ATMOSPHERIC_PRESSURE),
     ("baromabshpa", "Absolute pressure", "hPa", SensorDeviceClass.ATMOSPHERIC_PRESSURE),
     ("tempc", "Outdoor temperature", "°C", SensorDeviceClass.TEMPERATURE),
+    ("garden_temp_2m", "Teplota 2 m", "°C", SensorDeviceClass.TEMPERATURE),
+    ("garden_temp_5cm", "Teplota 5 cm", "°C", SensorDeviceClass.TEMPERATURE),
     ("humidity", "Outdoor humidity", "%", SensorDeviceClass.HUMIDITY),
     ("winddir", "Wind direction", "°", None),
     ("winddir_cardinal", "Wind Direction - Cardinal", None, None),
@@ -147,6 +149,13 @@ class LocalPWSSensor(CoordinatorEntity[LocalPWSCoordinator], SensorEntity):
             identifiers={(DOMAIN, entry_id)}, name=STATION_NAME,
             manufacturer=STATION_ID,
         )
+
+    @property
+    def available(self) -> bool:
+        key = self.entity_description.key
+        if key in {"garden_temp_2m", "garden_temp_5cm"} and key not in self.coordinator.data:
+            return False
+        return super().available
 
     @property
     def native_value(self) -> int | float | str | datetime | None:
