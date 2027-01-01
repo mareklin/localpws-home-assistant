@@ -1,6 +1,6 @@
 # Klientske API LocalPWS
 
-Tento dokument opisuje správanie klienta 0.3.2. Nezavádza novú verziu
+Tento dokument opisuje správanie klienta 0.3.3, zhodné s 0.3.2. Nezavádza novú verziu
 serverového API. Verejné webové `/current`, `/history` ani zapisovacie
 `/replay` nie sú rozhraniami tejto integrácie.
 

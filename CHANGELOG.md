@@ -3,13 +3,16 @@
 Záznam je spätne zostavený z histórie Git. Číslo v manifeste ani commit
 neznamenajú, že bolo publikované GitHub Release alebo overené nasadenie v HA.
 
-## Nezaradené do vydania
+## 0.3.3 — 1. 1. 2027
 
+- Rovnaká ikona ako na bierovce.sk, pribalená v `brand/` vo veľkostiach 256 a 512 px.
 - Dokumentácia prídavných teplôt, autentifikácie, dostupnosti a rozsahu projektu.
 - Popis existujúceho kontraktu `/api/v1/current` a postupu vydania.
 - Izolované testy HTTP klienta a automatická kontrola Pythonu a JSON súborov.
 - Ignorovanie lokálnych konfigurácií, databáz a záloh.
-- Funkčný kód integrácie a verzia manifestu ostávajú 0.3.2.
+- Funkčný Python kód integrácie sa oproti 0.3.2 nemení; manifest je 0.3.3.
+- Prevádzkovateľ potvrdil fungovanie nainštalovanej 0.3.2 v HA vrátane oboch
+  prídavných teplôt a predpovede. Zobrazenie novej ikony v HA overiť po aktualizácii.
 
 ## 0.3.2 — 9. 12. 2026
 

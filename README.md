@@ -1,11 +1,13 @@
 # LocalPWS
 
+<img src="custom_components/localpws/brand/icon.png" alt="Meteo Bierovce" width="96" height="96">
+
 LocalPWS pridá do Home Assistanta senzory z meteorologickej stanice
 sprístupnenej cez LocalPWS API. Integrácia načíta dostupné merania a vytvorí
 senzory automaticky.
 
 Integrácia vyžaduje **Home Assistant 2026.11.0 alebo novší**. Verzia klienta
-je **0.3.2**. Všetky entity zdieľajú jeden dotaz každých **30 sekúnd**.
+je **0.3.3**. Všetky entity zdieľajú jeden dotaz každých **30 sekúnd**.
 Home Assistant potrebuje odchádzajúci HTTPS prístup na adresu a port od
 prevádzkovateľa; používateľ u seba nemusí presmerovať prichádzajúci port.
 
@@ -81,6 +83,14 @@ archív ani webové témy sa cez túto integráciu neinštalujú.
 - [Kontrakt klientskeho API](docs/api.md)
 - [História verzií](CHANGELOG.md)
 - [Kontroly a vydanie](docs/maintenance.md)
+
+## Ikona a aktualizácia
+
+Integrácia obsahuje rovnakú ikonu ako [bierovce.sk](https://bierovce.sk/).
+Súbory `brand/icon.png` a `brand/icon@2x.png` sa inštalujú spolu s klientom;
+pri zobrazení ikony HA nemusí pristupovať na web meteostanice.
+Po aktualizácii na 0.3.3 reštartujte Home Assistant. Ak ostane pôvodný
+obrázok, obnovte stránku alebo znovu otvorte aplikáciu.
 
 ## Pre prevádzkovateľa
 

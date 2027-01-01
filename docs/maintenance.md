@@ -43,8 +43,8 @@ vytvára dočasné kľúče a obnovuje APISIX. Patrí do údržbového okna.
 3. Zlúčte otestovanú vetvu. Pripravte GitHub Release s tagom zodpovedajúcim
    manifestu a s cieľom na presnom overenom commite. Existujúci tag neprepisujte.
 4. Do poznámok uveďte zmeny, minimum HA a potrebné kroky používateľa.
-   Ak ešte nebolo vydané 0.3.2, jeho prvé vydanie musí obsahovať aj doterajšie
-   funkcie vrátane teplôt, nie iba nové dokumenty.
+   Pri prvom vydaní musí popis obsahovať aj doterajšie funkcie vrátane
+   teplôt a predpovede, nie iba novú ikonu a dokumenty.
 5. Publikujte až po úspešnom overení a skontrolujte ponúkanú aktualizáciu.
 
 Samostatný backend ani web sa vydaním tejto integrácie nenasadia.
